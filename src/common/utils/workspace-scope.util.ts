@@ -16,18 +16,18 @@ export async function getWorkspaceBusinessIds(prisma: PrismaService, businessId:
 }
 
 /**
- * Treats branches with the same code in an owner's companies as one logical
- * branch. This lets a branch expose several companies while keeping its master
- * data isolated from other logical branches.
+ * Every company is a primary company, GST or non-GST. An owner's companies share their master data (parties, items,
+ * suppliers, party groups), while invoices, documents and payments stay with the company that made them.
  */
 export async function getBranchBusinessIds(prisma: PrismaService, businessId: string, branchId: string) {
   const business = await prisma.business.findFirst({
     where: { id: businessId, branches: { some: { id: branchId, isActive: true } } },
-    select: { workspaceBranchId: true },
+    select: { createdById: true },
   });
-  if (!business?.workspaceBranchId) return business ? [businessId] : [];
+  if (!business) return [];
+  if (!business.createdById) return [businessId];
   const matches = await prisma.business.findMany({
-    where: { workspaceBranchId: business.workspaceBranchId, isActive: true },
+    where: { createdById: business.createdById, isActive: true },
     select: { id: true },
   });
   return matches.map(({ id }) => id);

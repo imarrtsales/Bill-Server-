@@ -17,14 +17,32 @@ export class BusinessesService {
     private audit: AuditService,
   ) {}
 
-  async create(dto: CreateBusinessDto, actor: Actor) {
-    const workspaceBranch = await this.prisma.workspaceBranch.findFirst({
-      where: {
-        id: dto.workspaceBranchId,
-        isActive: true,
-        ...(actor.role === Role.SUPER_ADMIN ? {} : { createdById: actor.id }),
-      },
+  /**
+   * Every company is a primary company: there is no main / sub company to choose. Companies still need a workspace row
+   * internally, so they go into the owner's first active workspace, which is created on first use.
+   */
+  private async defaultWorkspace(userId: string) {
+    const existing = await this.prisma.workspaceBranch.findFirst({
+      where: { createdById: userId, isActive: true },
+      orderBy: { createdAt: 'asc' },
     });
+    if (existing) return existing;
+    const taken = await this.prisma.workspaceBranch.findUnique({ where: { createdById_code: { createdById: userId, code: 'MAIN' } } });
+    return this.prisma.workspaceBranch.create({
+      data: { name: 'My companies', code: taken ? `MAIN-${Date.now().toString(36).toUpperCase()}` : 'MAIN', createdById: userId },
+    });
+  }
+
+  async create(dto: CreateBusinessDto, actor: Actor) {
+    const workspaceBranch = dto.workspaceBranchId
+      ? await this.prisma.workspaceBranch.findFirst({
+          where: {
+            id: dto.workspaceBranchId,
+            isActive: true,
+            ...(actor.role === Role.SUPER_ADMIN ? {} : { createdById: actor.id }),
+          },
+        })
+      : await this.defaultWorkspace(actor.id);
     if (!workspaceBranch) throw new BadRequestException('Workspace branch not found');
     if (dto.gstRegistered && dto.gstin) await this.assertGstinAvailable(dto.gstin);
 
@@ -61,7 +79,6 @@ export class BusinessesService {
       await tx.businessMember.create({ data: { businessId: created.id, userId: actor.id } });
       return created;
     });
-    console.log("hh")
     await this.audit.log({
       businessId: business.id,
       userId: actor.id,
