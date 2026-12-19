@@ -13,8 +13,10 @@ import {
 } from 'class-validator';
 
 export class CreateBusinessDto {
+  /** Optional: every company is a primary company now; when left out, the owner's default workspace is used. */
+  @IsOptional()
   @IsUUID()
-  workspaceBranchId: string;
+  workspaceBranchId?: string;
 
   @IsString()
   @IsNotEmpty()

@@ -336,7 +336,6 @@ export async function buildPrintHtml(model: PrintModel, preferences: BusinessPre
   };
   const qty = (value: unknown) => num(value).toFixed(general.quantityDecimals);
   const date = (value: string | Date) => formatDate(value, general.dateFormat);
-  const tinLine = (tin: string | null | undefined) => (general.tinNumber && tin ? `<div>${t.tin}: ${escapeHtml(tin)}</div>` : '');
 
   // ---- title
   let title: string;
@@ -353,7 +352,7 @@ export async function buildPrintHtml(model: PrintModel, preferences: BusinessPre
   const businessName = escapeHtml(business.legalName || business.name);
   const logo = p.companyLogo.startsWith('data:image/') ? `<img class="logo" src="${escapeHtml(p.companyLogo)}" alt="" />` : '';
   const gstLine = p.showGstin
-    ? (business.gstRegistered && business.gstin ? `<div><strong>${t.gstin}:</strong> ${escapeHtml(business.gstin)}</div>` : `<div>${t.nonGst}</div>`) + tinLine(business.tin)
+    ? (business.gstRegistered && business.gstin ? `<div><strong>${t.gstin}:</strong> ${escapeHtml(business.gstin)}</div>` : `<div>${t.nonGst}</div>`)
     : '';
   const contact = [p.showPhone && business.phone ? escapeHtml(business.phone) : '', p.showEmail && business.email ? escapeHtml(business.email) : ''].filter(Boolean).join(' &middot; ');
   const header = `
@@ -372,7 +371,7 @@ export async function buildPrintHtml(model: PrintModel, preferences: BusinessPre
     <div class="parties">
       <div class="party"><div class="eyebrow">${t[model.partyLabel]}</div><div class="party-name">${escapeHtml(party?.name || '—')}</div>
         <div>${escapeHtml(partyAddress)}</div><div>${escapeHtml(party?.phone || '')}</div><div>${escapeHtml(party?.email || '')}</div>
-        ${partyPrefs.showGstinOnPrint && party?.gstin ? `<div><strong>${t.gstin}:</strong> ${escapeHtml(party.gstin)}</div>` : ''}${tinLine(party?.tin)}
+        ${partyPrefs.showGstinOnPrint && party?.gstin ? `<div><strong>${t.gstin}:</strong> ${escapeHtml(party.gstin)}</div>` : ''}
       </div>
       <div class="party"><div class="eyebrow">${t.issuedBy}</div><div class="party-name">${businessName}</div><div>${p.showAddress ? escapeHtml(business.address || '') : ''}</div></div>
     </div>`;
