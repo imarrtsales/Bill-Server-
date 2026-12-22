@@ -8,7 +8,7 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 import type { AuditService } from '../common/utils/audit.service.js';
 import type { InvoiceDeliveryService } from './invoice-delivery.service.js';
 
-/** Serial transaction double checks service boundaries; actual MySQL row-lock tests require a disposable database. */
+/** Serial transaction double checks service boundaries; actual PostgreSQL row-lock tests require a disposable database. */
 function fixture() {
  const invoice = {id:'invoice',businessId:'business',branchId:'branch',status:InvoiceStatus.UNPAID,amountPaid:0,grandTotal:100,items:[{itemId:'item',quantity:2}],deletedAt:null};
  const payments:Array<{amount:number;requestId?:string}> = [];

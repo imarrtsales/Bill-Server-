@@ -25,7 +25,7 @@ export async function adjustBatchStock(tx: Prisma.TransactionClient, lines: Arra
   }
   const ids = [...quantities.keys()].sort();
   if (!ids.length) return;
-  const rows = await tx.$queryRaw<Array<{ id: string; itemId: string }>>(Prisma.sql`SELECT id, itemId FROM item_batches WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`);
+  const rows = await tx.$queryRaw<Array<{ id: string; itemId: string }>>(Prisma.sql`SELECT id, "itemId" FROM item_batches WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`);
   const found = new Map(rows.map((row) => [row.id, row.itemId]));
   for (const id of ids) {
     // A batch deleted from its item since the sale is skipped on reversal.

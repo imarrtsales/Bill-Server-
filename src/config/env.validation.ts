@@ -36,9 +36,9 @@ export function validateEnvironment(config: Environment): Environment {
   }
   try {
     const databaseUrl = new URL(config.DATABASE_URL ?? '');
-    if (databaseUrl.protocol !== 'mysql:') throw new Error();
+    if (!['postgresql:', 'postgres:'].includes(databaseUrl.protocol)) throw new Error();
   } catch {
-    throw new Error('DATABASE_URL must be a valid MySQL connection URL');
+    throw new Error('DATABASE_URL must be a valid PostgreSQL connection URL');
   }
   for (const origin of config.CORS_ORIGIN?.split(',') ?? []) {
     try {
