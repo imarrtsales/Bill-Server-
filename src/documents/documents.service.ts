@@ -361,9 +361,9 @@ export class DocumentsService {
       ...(query
         ? {
             OR: [
-              { documentNumber: { contains: query } },
-              { party: { name: { contains: query } } },
-              { supplier: { name: { contains: query } } },
+              { documentNumber: { contains: query, mode: 'insensitive' } },
+              { party: { name: { contains: query, mode: 'insensitive' } } },
+              { supplier: { name: { contains: query, mode: 'insensitive' } } },
             ],
           }
         : {}),

@@ -7,7 +7,7 @@ const SALT_ROUNDS = 12;
 // Sign-in details for the seeded business owner account - override via env
 // so real credentials never need to be hardcoded here.
 const OWNER_NAME = process.env.SEED_OWNER_NAME ?? 'Business Owner';
-const OWNER_EMAIL = process.env.SEED_OWNER_EMAIL ?? 'owner@example.com';
+const OWNER_EMAIL = (process.env.SEED_OWNER_EMAIL ?? 'owner@example.com').trim().toLowerCase();
 const OWNER_PASSWORD = process.env.SEED_OWNER_PASSWORD ?? 'ChangeMe123!';
 const SUPER_ADMIN_NAME = process.env.SEED_SUPER_ADMIN_NAME ?? 'Platform Administrator';
 const SUPER_ADMIN_EMAIL = process.env.SEED_SUPER_ADMIN_EMAIL;

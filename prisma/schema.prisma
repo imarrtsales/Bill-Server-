@@ -1,12 +1,12 @@
 // Prisma schema for the billing application
-// Database: MySQL (chosen for ACID compliance - critical for financial records)
+// Database: PostgreSQL (chosen for ACID compliance - critical for financial records)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -380,7 +380,7 @@ model ProductionImage {
   fileName  String
   mimeType  String
   size      Int
-  data      Bytes           @db.LongBlob
+  data      Bytes           @db.ByteA
   createdAt DateTime        @default(now())
 
   @@index([orderId, stageType])
@@ -495,7 +495,7 @@ model ItemImage {
   fileName  String
   mimeType  String
   size      Int
-  data      Bytes    @db.LongBlob
+  data      Bytes    @db.ByteA
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -640,7 +640,7 @@ model InvoiceAttachment {
   fileName  String                @db.VarChar(191)
   mimeType  String                @db.VarChar(100)
   size      Int
-  data      Bytes                 @db.LongBlob
+  data      Bytes                 @db.ByteA
   createdAt DateTime              @default(now())
 
   @@index([invoiceId, createdAt])
@@ -821,7 +821,7 @@ model PurchaseOrderAttachment {
   fileName        String                @db.VarChar(191)
   mimeType        String                @db.VarChar(100)
   size            Int
-  data            Bytes                 @db.LongBlob
+  data            Bytes                 @db.ByteA
   createdAt       DateTime              @default(now())
 
   @@index([purchaseOrderId, createdAt])
@@ -929,7 +929,7 @@ model PaymentOutAttachment {
   fileName  String                @db.VarChar(191)
   mimeType  String                @db.VarChar(100)
   size      Int
-  data      Bytes                 @db.LongBlob
+  data      Bytes                 @db.ByteA
   createdAt DateTime              @default(now())
 
   @@index([receiptId, createdAt])
@@ -944,7 +944,7 @@ model BusinessDocumentAttachment {
   fileName   String                @db.VarChar(191)
   mimeType   String                @db.VarChar(100)
   size       Int
-  data       Bytes                 @db.LongBlob
+  data       Bytes                 @db.ByteA
   createdAt  DateTime              @default(now())
 
   @@index([documentId, createdAt])
